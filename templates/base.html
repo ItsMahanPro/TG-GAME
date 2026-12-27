@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#100b1d">
+  <title>{% block title %}TG GAME{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('index') }}"><span class="brand-mark">TG</span><span>GAME</span></a>
+  <nav>
+    <a href="{{ url_for('index') }}">خانه</a><a href="{{ url_for('leaderboard') }}">رتبه‌بندی</a><a href="{{ url_for('online') }}">ONLINE</a>
+    {% if current_user %}<a href="{{ url_for('profile') }}">پروفایل</a>{% endif %}
+    {% if current_user and current_user.role in ['owner','admin'] %}<a href="{{ url_for('admin') }}">مدیریت</a>{% endif %}
+  </nav>
+  <div class="nav-user">
+    {% if current_user %}
+      <span class="user-chip">{{ current_user.username }}</span>
+      <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-ghost btn-small">خروج</button></form>
+    {% else %}
+      <a class="btn btn-ghost btn-small" href="{{ url_for('login') }}">ورود</a><a class="btn btn-primary btn-small" href="{{ url_for('register') }}">ثبت‌نام</a>
+    {% endif %}
+  </div>
+</header>
+<main class="container">
+  {% for category,message in get_flashed_messages(with_categories=true) %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="footer"><span class="brand-mini">TG GAME</span><span>Play · Compete · Level Up</span><span>نسخه 1.0</span></footer>
+<script>window.TG_CSRF = {{ csrf_token|tojson }};</script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body></html>

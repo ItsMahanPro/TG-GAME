@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}مدیریت | TG GAME{% endblock %}
+{% block content %}
+<div class="eyebrow">CONTROL CENTER</div><h1 class="page-title">پنل مدیریت TG GAME</h1>
+<div class="admin-stats">
+ <div class="stat-card"><small>کل بازی‌ها</small><b>{{ games_count }}</b></div><div class="stat-card"><small>بازی‌های فعال</small><b>{{ active_count }}</b></div><div class="stat-card"><small>کاربران</small><b>{{ users_count }}</b></div><div class="stat-card"><small>بازی‌های ثبت‌شده</small><b>{{ plays_count }}</b></div>
+</div>
+<div class="admin-grid">
+<section class="panel"><h2>افزودن بازی خارجی</h2><p class="muted">فقط لینک بازی‌هایی را ثبت کن که اجازه انتشارشان را داری.</p>
+<form method="post" action="{{ url_for('add_game') }}" class="stack-form"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<label>نام بازی</label><input name="title" required maxlength="80"><label>شناسه انگلیسی</label><input name="slug" required pattern="[a-zA-Z0-9-]+" placeholder="my-new-game"><label>دسته‌بندی</label><input name="category" value="متفرقه" maxlength="40"><label>توضیحات</label><textarea name="description" rows="3"></textarea><label>لینک بازی</label><input name="external_url" type="url" placeholder="https://example.com/game" required><button class="btn btn-primary">افزودن بازی</button></form></section>
+<section class="panel"><h2>برترین کاربران</h2>{% for p in top %}<div class="mini-rank"><span class="rank-num">{{ loop.index }}</span><b>{{ p.username }}</b><span>{{ p.xp }} XP</span></div>{% else %}<p class="muted">داده‌ای نیست.</p>{% endfor %}</section>
+</div>
+<section class="panel"><h2>مدیریت بازی‌ها</h2><p class="muted">فعال‌سازی، غیرفعال‌سازی یا حذف بازی‌ها.</p>
+{% for g in games %}<div class="game-admin-row"><div class="admin-row-info"><b>{{ g.title }}</b><small>{{ g.slug }} · {{ g.category }} · {{ 'فعال' if g.is_active else 'غیرفعال' }}</small></div>
+<form method="post" action="{{ url_for('toggle_game',game_id=g.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-ghost btn-small">{{ 'غیرفعال‌کردن' if g.is_active else 'فعال‌کردن' }}</button></form>
+<form method="post" action="{{ url_for('delete_game',game_id=g.id) }}" onsubmit="return confirm('این بازی حذف شود؟')"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-danger btn-small">حذف</button></form></div>{% endfor %}</section>
+<section class="panel"><h2>مدیریت کاربران</h2><p class="muted">برای ایمنی، حساب مدیران و مالک از این بخش قابل مسدودسازی نیستند.</p>
+<div class="admin-users">{% for u in users %}<div class="game-admin-row"><div class="admin-row-info"><b>{{ u.username }}</b><small>{{ u.role }} · {{ u.xp }} XP · {{ u.created_at }}</small></div><span class="user-state">{{ 'مسدود' if u.is_banned else 'فعال' }}</span>{% if u.role not in ['owner','admin'] %}<form method="post" action="{{ url_for('toggle_user_ban',user_id=u.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="btn btn-ghost btn-small">{{ 'رفع مسدودی' if u.is_banned else 'مسدودکردن' }}</button></form>{% endif %}</div>{% else %}<p class="muted">کاربری وجود ندارد.</p>{% endfor %}</div></section>
+{% endblock %}

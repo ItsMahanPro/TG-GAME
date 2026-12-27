@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}TG GAME | دنیای بازی{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow"><span class="live-dot"></span> YOUR NEXT GAME STARTS HERE</div>
+    <h1>وارد دنیای <span>بازی</span> شو.</h1>
+    <p>بازی کن، تجربه بگیر، سطح خودت را بالا ببر و در جدول گیمرها بدرخش.</p>
+    <div class="hero-actions"><a class="btn btn-primary" href="#games">مشاهده بازی‌ها <span>←</span></a><a class="btn btn-ghost" href="{{ url_for('leaderboard') }}">جدول برترین‌ها</a></div>
+    <div class="hero-stats"><div><b>{{ games|length }}</b><small>بازی قابل‌مشاهده</small></div><div><b>FREE</b><small>رایگان برای همه</small></div><div><b>XP</b><small>سیستم پیشرفت</small></div></div>
+  </div>
+  <div class="hero-art"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="controller">🎮</div><div class="float-tag tag-a">+10 XP</div><div class="float-tag tag-b">LEVEL UP</div></div>
+</section>
+<section class="section-head" id="games"><div><div class="eyebrow">GAME LIBRARY</div><h2>بازی‌ها</h2><p>یک بازی انتخاب کن و شروع کن.</p></div>
+<form class="search-form" method="get"><input name="q" value="{{ q }}" placeholder="جست‌وجوی بازی..."><button class="btn btn-primary">جست‌وجو</button></form></section>
+<div class="filters"><a class="filter {% if not selected_category %}active{% endif %}" href="{{ url_for('index') }}">همه</a>{% for c in categories %}<a class="filter {% if selected_category==c.category %}active{% endif %}" href="{{ url_for('index',category=c.category) }}">{{ c.category }}</a>{% endfor %}</div>
+<div class="game-grid">
+{% for game in games %}
+  <article class="game-card">
+    <a class="game-cover cover-{{ loop.index0 % 5 }}" href="{{ url_for('game_detail',slug=game.slug) }}"><span class="cover-icon">{% set icons = {'snake':'🐍','memory':'🧠','guess-number':'🔢','rock-paper-scissors':'✊','reaction':'⚡','clicker':'👆','pong':'🏓','star-catcher':'⭐','minesweeper':'💣','tetris':'🧩'} %}{{ icons.get(game.slug,'🎮') }}</span><span class="cover-label">TG ORIGINAL</span></a>
+    <div class="game-info"><div class="game-meta"><span>{{ game.category }}</span><span class="free-tag">رایگان</span></div><h3>{{ game.title }}</h3><p>{{ game.description }}</p><a class="btn btn-primary btn-full" href="{{ url_for('game_detail',slug=game.slug) }}">جزئیات و بازی</a></div>
+  </article>
+{% else %}<div class="empty-state">بازی‌ای پیدا نشد. عبارت جست‌وجو را تغییر بده.</div>{% endfor %}
+</div>
+<section class="bottom-panels">
+  <div class="panel"><div class="panel-title"><div><div class="eyebrow">TOP PLAYERS</div><h2>گیمرهای برتر</h2></div><a href="{{ url_for('leaderboard') }}">مشاهده همه ←</a></div>
+  {% for p in top_users %}<div class="mini-rank"><span class="rank-num">{{ loop.index }}</span><b>{{ p.username }}</b><span>{{ p.xp }} XP</span></div>{% else %}<p class="muted">هنوز امتیازی ثبت نشده است.</p>{% endfor %}</div>
+  <div class="panel join-panel"><div class="eyebrow">JOIN THE COMMUNITY</div><h2>پروفایل گیمر خودت را بساز.</h2><p>با حساب رایگان، XP جمع کن و رتبه‌ات را بالا ببر.</p>{% if current_user %}<a class="btn btn-primary" href="{{ url_for('profile') }}">پروفایل من</a>{% else %}<a class="btn btn-primary" href="{{ url_for('register') }}">ساخت حساب رایگان</a>{% endif %}</div>
+</section>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% block title %}بازی {{ game.title }} | TG GAME{% endblock %}
+{% block content %}
+<div class="play-head"><div><div class="eyebrow">NOW PLAYING · TG ARCADE</div><h1>{{ game.title }}</h1></div><a class="btn btn-ghost" href="{{ url_for('game_detail',slug=game.slug) }}">خروج از بازی</a></div>
+<div class="game-stage" id="game-stage" data-game="{{ game.slug }}">
+<p class="game-instruction" id="game-status">آماده‌ای؟ بازی را شروع کن.</p>
+{% if game.slug=='snake' %}
+<div class="snake-hud"><span>امتیاز: <b id="snake-score">0</b></span><span>رکورد: <b id="snake-best">0</b></span><label>سختی <select id="snake-difficulty"><option value="145">آسان</option><option value="105" selected>معمولی</option><option value="72">سخت</option><option value="48">خیلی سخت</option></select></label></div>
+<canvas id="snake-canvas" width="480" height="480" aria-label="بازی مار"></canvas>
+<div class="snake-actions"><button class="btn btn-primary" id="snake-start">شروع بازی</button><button class="btn btn-ghost" id="snake-pause">توقف</button><button class="btn btn-ghost" id="game-reset">شروع دوباره</button></div>
+<div class="snake-controls"><button data-dir="up">↑</button><button data-dir="left">←</button><button data-dir="down">↓</button><button data-dir="right">→</button></div>
+{% elif game.slug=='memory' %}
+<div class="memory-board" id="memory-board"></div><button class="btn btn-ghost" id="game-reset">شروع دوباره</button>
+{% elif game.slug=='guess-number' %}
+<div class="mini-game"><p>یک عدد بین ۱ تا ۱۰۰ انتخاب کردم.</p><input id="guess-input" type="number" min="1" max="100" placeholder="حدس تو"><button class="btn btn-primary" id="guess-submit">ثبت حدس</button><p id="guess-hints">برای شروع یک عدد وارد کن.</p><button class="btn btn-ghost" id="game-reset">بازی جدید</button></div>
+{% elif game.slug=='rock-paper-scissors' %}
+<div class="mini-game"><div class="choice-row"><button data-choice="rock">✊</button><button data-choice="paper">✋</button><button data-choice="scissors">✌️</button></div><h2 id="rps-result">انتخاب کن!</h2><p id="rps-score">برد: ۰ · باخت: ۰ · مساوی: ۰</p><button class="btn btn-ghost" id="game-reset">شروع دوباره</button></div>
+{% elif game.slug=='reaction' %}
+<div class="mini-game"><button class="reaction-pad" id="reaction-pad">برای شروع کلیک کن</button><p id="reaction-best">رکورد واکنش: ثبت نشده</p><button class="btn btn-ghost" id="game-reset">دوباره</button></div>
+{% elif game.slug=='pong' %}
+<canvas id="pong-canvas" width="560" height="360"></canvas><p>با ماوس یا انگشت، راکت پایین را حرکت بده.</p><button class="btn btn-primary" id="pong-start">شروع پینگ‌پنگ</button><button class="btn btn-ghost" id="game-reset">شروع دوباره</button>
+{% elif game.slug=='star-catcher' %}
+<canvas id="catch-canvas" width="420" height="420"></canvas><p>با کلیدهای چپ و راست حرکت کن و ستاره‌ها را بگیر.</p><button class="btn btn-primary" id="catch-start">شروع</button><button class="btn btn-ghost" id="game-reset">شروع دوباره</button>
+{% elif game.slug=='minesweeper' %}
+<div class="mine-toolbar"><span id="mine-status">مین‌یاب ۸×۸</span><button class="btn btn-ghost" id="game-reset">صفحه جدید</button></div><div class="mine-board" id="mine-board"></div>
+{% elif game.slug=='tetris' %}
+<canvas id="tetris-canvas" width="300" height="600"></canvas><p>← → حرکت · ↑ چرخش · ↓ سرعت بیشتر</p><button class="btn btn-primary" id="tetris-start">شروع تتریس</button><button class="btn btn-ghost" id="game-reset">شروع دوباره</button>
+{% else %}
+<div class="arcade-game mini-game" id="arcade-game" data-arcade="{{ game.slug }}">
+  <div class="arcade-hud"><span>امتیاز: <b id="arcade-score">0</b></span><span>زمان: <b id="arcade-time">۴۵</b></span><span>مرحله: <b id="arcade-level">۱</b></span></div>
+  <div id="arcade-instructions" class="arcade-instructions">برای شروع چالش آماده شو!</div>
+  <div id="arcade-board" class="arcade-board" tabindex="0"></div>
+  <div class="arcade-actions"><button class="btn btn-primary" id="arcade-start">شروع بازی</button><button class="btn btn-ghost" id="game-reset">شروع دوباره</button></div>
+</div>
+{% endif %}
+<div class="game-result" id="game-result" hidden></div>
+</div>{% if current_user %}<p class="muted center">با تکمیل بازی، روزی یک بار ۱۰ XP دریافت می‌کنی.</p>{% else %}<p class="muted center">برای ذخیره امتیاز و دریافت XP وارد حساب شو.</p>{% endif %}{% endblock %}
+{% block scripts %}<script src="{{ url_for('static',filename='js/games.js') }}"></script>{% endblock %}

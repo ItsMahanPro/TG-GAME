@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block title %}رتبه‌بندی | TG GAME{% endblock %}
+{% block content %}<div class="eyebrow">GLOBAL RANKING</div><h1 class="page-title">جدول برترین گیمرها</h1><p class="muted">با بازی کردن XP جمع کن و به رتبه‌های بالاتر برس.</p><div class="panel leaderboard">{% for row in rows %}<div class="rank-row"><span class="rank-num">{{ loop.index }}</span><div class="avatar-small">🎮</div><b>{{ row.username }}</b><span class="rank-xp">{{ row.xp }} XP</span></div>{% else %}<p class="muted">هنوز بازیکنی ثبت نشده است.</p>{% endfor %}</div>{% endblock %}
